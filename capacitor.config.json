@@ -1,0 +1,7 @@
+{
+  "appId": "com.malandrito.fugaenmoto",
+  "appName": "Malandrito Fuga en Moto",
+  "webDir": "www",
+  "backgroundColor": "#1b1650",
+  "android": { "allowMixedContent": false }
+}
