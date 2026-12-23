@@ -2,7 +2,8 @@ name: Generar APK (Android)
 on:
   workflow_dispatch:
   push:
-    tags: ['v*']
+    branches: [main, master]
+    paths-ignore: ['**.md', 'store/**']
 permissions:
   contents: write
 jobs:
@@ -18,6 +19,8 @@ jobs:
       - run: npm run check
       - run: npm run apk:prep
       - run: node scripts/ajustar-android.js
+        env:
+          VERSION_CODE: ${{ github.run_number }}
       - name: Compilar APK debug
         working-directory: android
         run: ./gradlew assembleDebug
@@ -25,8 +28,13 @@ jobs:
         with:
           name: malandrito-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Adjuntar APK al release (solo con tags)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Malandrito-Fuga-en-Moto.apk
+      - name: Publicar APK para descarga directa (Releases)
         uses: softprops/action-gh-release@v2
         with:
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: apk-ultimo
+          name: "APK más reciente (build ${{ github.run_number }})"
+          body: "Descarga Malandrito-Fuga-en-Moto.apk e instálalo en tu Android (permite 'instalar apps desconocidas'). Se actualiza solo con cada subida al repositorio."
+          files: Malandrito-Fuga-en-Moto.apk
+          make_latest: true
