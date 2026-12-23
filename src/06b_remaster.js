@@ -48,7 +48,7 @@ const REMASTER = {
   /** Tramo de calle + textura de asfalto, parches, baranda metálica y poyos de luz. */
   Escenario.prototype.dibujarTramo = function (cerca, lejos, indice, t) {
     tramoOriginal.call(this, cerca, lejos, indice, t);
-    if (CALIDAD < .6 || cerca > 80) return;
+    if (CALIDAD < .7 || cerca > 80) return;
     REMASTER.preparar();
     const zona = zonaEn(pista.d + (cerca + lejos) / 2);
     const a = proyectar(1, 0, lejos), b = proyectar(1, 0, cerca);
@@ -59,7 +59,7 @@ const REMASTER = {
       ctx.moveTo(ax(u1), a.y - .5); ctx.lineTo(ax(u2), a.y - .5); ctx.lineTo(bx(u2), b.y + .5); ctx.lineTo(bx(u1), b.y + .5); ctx.fill();
     };
     // Grano de asfalto (se desplaza con la carretera)
-    if (cerca < 55) {
+    if (cerca < 55 && CALIDAD >= .8) {
       ctx.save(); ctx.beginPath();
       ctx.moveTo(ax(-1.62), a.y); ctx.lineTo(ax(1.62), a.y); ctx.lineTo(bx(1.62), b.y); ctx.lineTo(bx(-1.62), b.y); ctx.clip();
       ctx.globalAlpha = limitar((55 - cerca) / 30, 0, 1) * .7;
@@ -100,7 +100,7 @@ const REMASTER = {
   /** Efectos de pantalla: lluvia, salpicaduras, haces de luz, velocidad en bordes. */
   Escenario.prototype.dibujarFiltro = function () {
     filtroOriginal.call(this);
-    if (CALIDAD < .5) return;
+    if (CALIDAD < .55) return;
     REMASTER.preparar();
     const t = juego.tiempoAnim, q = CALIDAD < .8 ? .5 : 1;
     const ll = REMASTER.lluvia(this);

@@ -57,7 +57,13 @@ const lienzo = document.getElementById('juego');
 let ctx = lienzo.getContext('2d', { alpha: false });   // (let: se cambia un instante para dibujar imágenes)
 const W = CONFIG.ANCHO;
 let H = 800, HORIZONTE = 288, SUELO = 670;
-let CALIDAD = 1;               // baja sola si el dispositivo va lento
+/* Calidad gráfica: el teléfono arranca más ligero y la calidad baja sola (y se recuerda) si va lento. */
+const MOVIL = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '') || ((navigator.maxTouchPoints || 0) > 1 && (window.innerWidth || 1000) < 900);
+let CALIDAD = (() => {
+  let g = MOVIL ? ((navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 4) >= 6 ? .8 : .66) : 1;
+  try { const s = parseFloat(localStorage.getItem('malandrito_calidad')); if (s >= .4 && s <= 1) g = Math.min(g, s); } catch (e) {}
+  return g;
+})();
 
 /** Ajusta el lienzo a la ventana manteniendo la proporción. */
 function redimensionar() {
@@ -66,7 +72,7 @@ function redimensionar() {
   HORIZONTE = Math.round(H * 0.36);
   SUELO = H - 130;
   const escala = Math.min(vw / W, vh / H);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2) * CALIDAD;
+  const dpr = MOVIL ? Math.min(window.devicePixelRatio || 1, 1.25) * (.7 + .3 * CALIDAD) : Math.min(window.devicePixelRatio || 1, 2) * CALIDAD;   // en el teléfono la resolución casi no baja; lo que baja son los efectos
   lienzo.style.width = (W * escala) + 'px';
   lienzo.style.height = (H * escala) + 'px';
   lienzo.width = Math.round(W * escala * dpr);

@@ -584,10 +584,11 @@ class Juego {
   /** Si el dispositivo va lento, baja un poco la calidad para mantener la fluidez. */
   ajustarCalidad(dt) {
     this.tiempoCuadro = lerp(this.tiempoCuadro, dt, .04);
-    this.lento = this.tiempoCuadro > 1 / 42 ? this.lento + dt : 0;
-    if (this.lento > 2 && CALIDAD > .56) {
-      CALIDAD -= .15; this.lento = 0; this.tiempoCuadro = 1 / 60;
+    this.lento = this.tiempoCuadro > 1 / 46 ? this.lento + dt : 0;
+    if (this.lento > .8 && CALIDAD > .42) {
+      CALIDAD = Math.max(.4, CALIDAD - .1); this.lento = 0; this.tiempoCuadro = 1 / 60;
       redimensionar();
+      try { localStorage.setItem('malandrito_calidad', CALIDAD.toFixed(2)); } catch (e) {}
     }
   }
 
