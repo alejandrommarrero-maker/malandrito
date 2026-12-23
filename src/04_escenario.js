@@ -606,6 +606,40 @@ class Escenario {
       }
       ctx.globalAlpha = 1;
     }
+    f = this.factorZona('roques');
+    if (f > .04) {                                                  // gaviotas y destellos del sol en el mar
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (let i = 0; i < 5 * q + 1; i++) {
+        const x = modulo(ruido(i) * (W + 100) - t * (26 + ruido(i + 2) * 22) - g, W + 100) - 50, y = H * (.12 + ruido(i + 8) * .24) + Math.sin(t * .8 + i) * 8, a = Math.sin(t * 7 + i * 2) * 5;
+        ctx.globalAlpha = f * .85; ctx.beginPath(); ctx.moveTo(x - 9, y + a); ctx.quadraticCurveTo(x - 4, y - 4, x, y); ctx.quadraticCurveTo(x + 4, y - 4, x + 9, y + a); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 14 * q; i++) luz(W * (.58 + ruido(i) * .42), H * (.5 + ruido(i + 5) * .45), 4 + ruido(i + 9) * 4, '#ffffff', f * .5 * Math.abs(Math.sin(t * 3 + i)));
+    }
+    f = this.factorZona('delta');
+    if (f > .04) {                                                  // bruma tibia y mosquitos de luz
+      for (let i = 0; i < 6; i++) {
+        const x = modulo(ruido(i) * (W + 400) + t * (8 + i * 2) - g, W + 400) - 200, y = H * (.52 + ruido(i + 7) * .3);
+        elipse(ctx, x, y, 200 + ruido(i + 3) * 120, 22 + ruido(i + 9) * 14, `rgba(235,235,170,${.1 * f})`);
+      }
+      for (let i = 0; i < 20 * q; i++) luz(modulo(ruido(i) * W + Math.sin(t * .7 + i) * 24 - g, W), H * (.35 + ruido(i + 8) * .5) + Math.sin(t + i * 2) * 10, 5 + ruido(i + 5) * 4, '#fff3a0', f * (.2 + .5 * Math.abs(Math.sin(t * 1.4 + i))));
+    }
+    f = this.factorZona('avila');
+    if (f > .04) {                                                  // nubes bajas que cruzan la montaña
+      for (let i = 0; i < 7; i++) {
+        const x = modulo(ruido(i) * (W + 500) - t * (14 + i * 3) - g, W + 500) - 250, y = H * (.3 + ruido(i + 7) * .5);
+        elipse(ctx, x, y, 170 + ruido(i + 3) * 120, 18 + ruido(i + 9) * 16, `rgba(255,255,255,${.12 * f})`);
+      }
+    }
+    f = this.factorZona('tovar');
+    if (f > .04) {                                                  // pétalos y hojitas al viento
+      for (let i = 0; i < 34 * q; i++) {
+        const x = modulo(ruido(i) * W + Math.sin(t * 1.1 + i) * 30 - t * 14 - g, W), y = modulo(ruido(i + 50) * H + t * (30 + ruido(i + 9) * 40), H), r = 2 + ruido(i + 7) * 2.6;
+        ctx.globalAlpha = f * .8; ctx.fillStyle = ['#ffb0cc', '#fff', '#ff8ab4', '#ffd23f'][i % 4];
+        ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * .8, t * 2 + i, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
     f = this.factorZona('catatumbo');
     if (f > .05 && this.rayoFlash > .02) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(150,140,255,${.12 * this.rayoFlash * f})`;

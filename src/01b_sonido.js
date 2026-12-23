@@ -158,6 +158,12 @@ class Sonido {
   efecto(nombre, dato) {
     if (!this.ac || this.silencio || this.ac.state !== 'running') return;
     switch (nombre) {
+      case 'logo':                           // sello de la marca
+        this.tono({ f: 48, f2: 96, dur: 1.7, vol: .32, ataque: .5 });
+        this.golpeRuido({ f: 200, f2: 3000, dur: 1.3, vol: .12, ataque: .9 });
+        this.tono({ f: nota(52), tipo: 'sawtooth', dur: 1.3, vol: .08, en: 1.15, ataque: .03 });
+        [64, 71, 76, 83, 88].forEach((m, i) => this.tono({ f: nota(m), tipo: 'triangle', dur: .55, vol: .12, en: 1.25 + i * .12 }));
+        break;
       case 'arranque':                       // acelerón inicial y bocina
         this.tono({ f: 55, f2: 230, tipo: 'sawtooth', dur: .7, vol: .22, ataque: .08 });
         this.golpeRuido({ f: 300, f2: 2600, dur: .65, vol: .22 });

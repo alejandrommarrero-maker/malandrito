@@ -303,4 +303,5 @@ function crearMundos() {
   for (const id of ['andes', 'llanos', 'selva', 'catatumbo', 'medanos'])
     ARTE.arboles[id] = hornear([0, 1].map(i => arbolMundo(id, i)), { contorno: 1.5, grosor: 2, fuerza: .7 });
   for (const id of ['andes', 'llanos', 'selva', 'catatumbo', 'medanos']) ARTE.panorama[id] = panoramaMundo(id);
+  crearMundos2();
 }

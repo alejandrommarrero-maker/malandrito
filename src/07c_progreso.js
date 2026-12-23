@@ -80,6 +80,7 @@ function progresoBase() {
     arranques: { turbo: 0, doble: 0 },
     misiones: [], diario: { ultimo: '', racha: 0 },
     radio: { pistas: { calle: true }, sel: 'calle' },
+    motos: { pos: { propia: true }, niv: {}, sel: 'propia' },
     mejorDist: 0,
     rivales: 0,            // cuántos de los 50 rivales has superado (el más lejano)
   };
@@ -95,6 +96,8 @@ function cargarProgreso() {
       if (!Array.isArray(base.misiones)) base.misiones = [];
       if (g.radio && typeof g.radio === 'object') base.radio = { pistas: { calle: true, ...(g.radio.pistas || {}) }, sel: typeof g.radio.sel === 'string' ? g.radio.sel : 'calle' };
       if (!base.radio.pistas[base.radio.sel]) base.radio.sel = 'calle';
+      if (g.motos && typeof g.motos === 'object') base.motos = { pos: { propia: true, ...(g.motos.pos || {}) }, niv: { ...(g.motos.niv || {}) }, sel: typeof g.motos.sel === 'string' ? g.motos.sel : 'propia' };
+      if (!base.motos.pos[base.motos.sel]) base.motos.sel = 'propia';
     }
   } catch (e) {}
   return base;
@@ -111,6 +114,10 @@ function aplicarSkins() {
     const s = (SKINS[p.id] || []).find(q => q.id === PROG.skinSel[p.id] && PROG.skins[p.id + ':' + q.id]);
     p.skinId = s ? s.id : '';
     if (s) Object.assign(p, s.c);
+    const m = MOTO(PROG.motos.sel);
+    if (m.vehiculo && PROG.motos.pos[m.id]) {
+      Object.assign(p, { vehiculo: m.vehiculo, pintura: m.pintura, pintura2: m.pintura2, placa: m.placa, motorTono: m.tono, moto: m.nombre, motoId: m.id });
+    }
   });
 }
 aplicarSkins();
@@ -195,9 +202,13 @@ const PROGRESO = {
   /* ---------- Partida: contadores, arranque y cierre ---------- */
   nuevasEstadisticas() { return { monedas: 0, saltos: 0, derrapes: 0, poderes: 0, pelo: 0, esquives: 0 }; },
   multPuntos() { return PROG.mult; },
-  duracionActual(tipo) { return duracionPoder(tipo, PROG.poderes[tipo] || 1); },
+  motoActual() { return MOTO(PROG.motos.sel); },
+  nivelMoto(id) { return PROG.motos.pos[id] ? (PROG.motos.niv[id] || 1) : 0; },
+  /** Ventaja de la moto en uso (fracción, p. ej. .2 = +20%) para el tipo de perk. */
+  perkMoto(tipo) { const m = this.motoActual(); return m.perk === tipo ? m.val * this.nivelMoto(m.id) / 100 : 0; },
+  duracionActual(tipo) { return duracionPoder(tipo, PROG.poderes[tipo] || 1) * (1 + this.perkMoto('poder')); },
   multDoble() { return (PROG.poderes.doble || 1) >= NIVEL_PODER_MAX ? 3 : 2; },
-  alcanceIman() { return 20 + 4 * ((PROG.poderes.iman || 1) - 1); },
+  alcanceIman() { return (20 + 4 * ((PROG.poderes.iman || 1) - 1)) * (1 + this.perkMoto('iman')); },
 
   /** Gasta un arranque comprado (si hay) al empezar la partida. */
   usarArranque() {
@@ -219,8 +230,8 @@ const PROGRESO = {
     this.puntos = Math.floor(this.puntos * mult);
     const pj = this.personaje, nivelPj = this.nivelP(pj.id) || 1;
     const r = this.resumen = { mult, bolos: 0, xp: 0, subidas: [], misiones: [], cajas: 0, nivelPj };
-    r.bolos = Math.floor((this.contadorMonedas + this.puntos / 60) * (1 + .08 * (nivelPj - 1)));
-    r.xp = Math.floor(this.puntos / 18) + this.contadorMonedas * 2;
+    r.bolos = Math.floor((this.contadorMonedas + this.puntos / 60) * (1 + .08 * (nivelPj - 1) + this.perkMoto('bolos')));
+    r.xp = Math.floor((Math.floor(this.puntos / 18) + this.contadorMonedas * 2) * (1 + this.perkMoto('xp')));
     r.nivelAntes = PROG.nivel;
 
     // Misiones

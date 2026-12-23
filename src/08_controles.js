@@ -18,6 +18,8 @@ for (const tipo of ['pointerdown', 'pointerup', 'touchend', 'keydown'])
   window.addEventListener(tipo, () => sonido.activar(), { capture: true, passive: true });
 
 window.addEventListener('keydown', e => {
+  if (juego.anuncioSim) { e.preventDefault(); if (e.code === 'Enter' || e.code === 'Space') juego.cerrarAnuncioSim(); return; }
+  if (juego.estado === 'logo') { e.preventDefault(); juego.saltarLogo(); return; }
   if (juego.editor) {                                   // escribiendo el nombre
     e.preventDefault();
     if (e.code === 'Backspace') juego.editorTecla('BORRAR');
@@ -45,10 +47,11 @@ lienzo.addEventListener('pointerdown', e => {
   const r = lienzo.getBoundingClientRect();
   const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
   sonido.activar();
+  if (juego.estado === 'logo') { juego.saltarLogo(); return; }
   const bm = juego.botonMusica;
-  if (!juego.editor && juego.estado === 'jugando' && x >= bm.x - 6 && x <= bm.x + bm.w + 6 && y >= bm.y && y <= bm.y + bm.h) { juego.siguientePista(); return; }
+  if (!juego.editor && !juego.anuncioSim && juego.estado === 'jugando' && x >= bm.x - 6 && x <= bm.x + bm.w + 6 && y >= bm.y && y <= bm.y + bm.h) { juego.siguientePista(); return; }
   const b = juego.botonSonido;
-  if (!juego.editor && x > b.x - 8 && y > b.y - 2 && y < b.y + b.h + 6) { sonido.alternar(); return; }
+  if (!juego.editor && !juego.anuncioSim && x > b.x - 8 && y > b.y - 2 && y < b.y + b.h + 6) { sonido.alternar(); return; }
   for (const z of juego.zonas)                         // botones de los menús
     if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) { sonido.efecto('boton'); z.fn(); return; }
   if (x > 415 && y < 60 && (juego.estado === 'jugando' || juego.estado === 'pausa')) {

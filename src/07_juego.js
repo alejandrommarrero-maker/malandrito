@@ -10,6 +10,7 @@ class Juego {
     try { this.personaje = PERSONAJES.find(p => p.id === localStorage.getItem('malandrito_personaje')) || PERSONAJES[0]; } catch (e) {}
     this.nombre = 'JUGADOR';
     try { this.nombre = localStorage.getItem('malandrito_nombre') || 'JUGADOR'; } catch (e) {}
+    this.anuncioSim = null; this.revivido = false; this.tRevivir = 0; this.finDoblado = false; this.finCaja = false;
     this.nombreElegido = false;
     try { this.nombreElegido = !!localStorage.getItem('malandrito_nombre'); } catch (e) {}
     this.editor = null; this.cartelMusica = null;
@@ -19,7 +20,7 @@ class Juego {
     try { this.record = Number(localStorage.getItem('malandrito_record')) || 0; } catch (e) {}
     if (this.ranking.length) this.record = Math.max(this.record, this.ranking[0].puntos);
     this.reiniciar();
-    this.estado = 'inicio';     // inicio | personajes | ranking | ayuda | jugando | pausa | chocando | fin
+    this.estado = 'logo'; this.tLogo = 0; this.fadeIn = 0; this.logoSonido = false;     // inicio | personajes | ranking | ayuda | jugando | pausa | chocando | fin
     this.ultimo = 0;
     this.tiempoCuadro = 1 / 60; this.lento = 0;
   }
@@ -27,7 +28,7 @@ class Juego {
   reiniciar() {
     pista.reiniciar(); this.escenario.reiniciar(); camara.x = 0;
     this.jugador.reiniciar();
-    this.reiniciarRivales(); this.bolosRivales = 0;
+    this.reiniciarRivales(); this.bolosRivales = 0; this.revivido = false;
     this.obstaculos = []; this.monedas = []; this.poderes = [];
     this.particulas = []; this.textos = [];
     this.activos = {};          // potenciador -> segundos restantes
@@ -45,7 +46,8 @@ class Juego {
     this.proximaCaja = 35; this.cajasRun = 0; this.intro = null;
   }
 
-  empezar() {
+  empezar(sinAnuncio) {
+    if (!sinAnuncio && ANUNCIOS.toca()) { this.mostrarIntersticial(() => this.empezar(true)); return; }
     if (!this.tieneP(this.personaje.id)) this.personaje = PERSONAJES[0];
     this.vista = null;
     this.reiniciar(); this.estado = 'jugando';
@@ -64,7 +66,9 @@ class Juego {
 
   /* ---------- Acciones del jugador ---------- */
   accion(a) {
-    if (this.editor) return;
+    if (this.estado === 'logo') { this.saltarLogo(); return; }
+    if (this.editor || this.anuncioSim) return;
+    if (this.estado === 'revivir') { if (a === 'ok') this.verVideoRevivir(); return; }
     if (this.enMenu) { this.accionMenu(a === 'pausa' ? 'atras' : a); return; }
     if (a === 'pausa') {
       if (this.estado === 'jugando') this.estado = 'pausa';
@@ -217,6 +221,25 @@ class Juego {
     if (derrape && this.recargaLenta <= 0) { this.camaraLenta = .45; this.recargaLenta = 4; }
   }
 
+  /** Cierra la partida: bolos, récord y ranking (se hace al terminar la animación del choque o al rechazar el video). */
+  finalizarPartida() {
+    this.cerrarPartida(); ANUNCIOS.partidas++;
+    const total = Math.floor(this.puntos);
+    this.nuevoRecord = total > this.record;
+    if (this.nuevoRecord) {
+      this.record = total;
+      try { localStorage.setItem('malandrito_record', String(total)); } catch (e) {}
+    }
+    this.posRanking = this.guardarRanking();
+    this.finDoblado = false; this.finCaja = false;
+  }
+  irAFin() {
+    this.finalizarPartida();
+    this.estado = 'fin'; this.esperaFin = 0.6; this.tFin = 0;
+    sonido.efecto('fin');
+    if (this.nuevoRecord) sonido.efecto('record');
+  }
+
   impactar(obstaculo) {
     const j = proyectar(this.jugador.x, this.jugador.y + 60, 0);
     this.destello = 0.4;
@@ -241,20 +264,15 @@ class Juego {
       this.explotar(j.x, j.y, '#2a2a38', 14, 360, 'trozo');
       this.explotar(j.x, j.y, '#fff', 18, 180, 'humo');
       this.explotar(j.x, j.y, '#ffffff', 1, 320, 'anillo');
-      this.cerrarPartida();
-      const total = Math.floor(this.puntos);
-      this.nuevoRecord = total > this.record;
-      if (this.nuevoRecord) {
-        this.record = total;
-        try { localStorage.setItem('malandrito_record', String(total)); } catch (e) {}
-      }
-      this.posRanking = this.guardarRanking();
     }
     if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(80);
   }
 
   /* ---------- Actualización ---------- */
   actualizar(dtReal) {
+    if (this.anuncioSim) { this.anuncioSim.t += dtReal; return; }
+    if (this.estado === 'logo') { this.avanzarLogo(dtReal); return; }
+    if (this.fadeIn > 0) this.fadeIn -= dtReal;
     if (this.estado === 'pausa') return;
     // Cámara lenta (derrapes épicos y choques)
     let ritmo = 1;
@@ -267,7 +285,7 @@ class Juego {
     this.sacudida *= Math.exp(-6 * dtReal);
     this.destello = Math.max(0, this.destello - dtReal);
     this.golpePuntos = Math.max(0, this.golpePuntos - dtReal * 5);
-    const zoomObjetivo = this.estado === 'chocando' ? 1.14 : (this.camaraLenta > 0 ? 1.08 : 1);
+    const zoomObjetivo = this.estado === 'chocando' || this.estado === 'revivir' ? 1.14 : (this.camaraLenta > 0 ? 1.08 : 1);
     this.zoom += (zoomObjetivo - this.zoom) * Math.min(1, dtReal * 7);
     this.particulas.forEach(p => p.actualizar(dt));
     this.particulas = this.particulas.filter(p => p.vida > 0);
@@ -275,12 +293,15 @@ class Juego {
     this.textos.forEach(t => { t.vida -= dtReal; t.y -= 35 * dtReal; });
     this.textos = this.textos.filter(t => t.vida > 0);
 
-    if (this.estado === 'chocando' || this.estado === 'fin') {
+    if (this.estado === 'chocando' || this.estado === 'fin' || this.estado === 'revivir') {
       this.tChoque += dt;
       if (this.estado === 'chocando' && this.tChoque > 1.5) {
-        this.estado = 'fin'; this.esperaFin = 0.6; this.tFin = 0;
-        sonido.efecto('fin');
-        if (this.nuevoRecord) sonido.efecto('record');
+        if (this.ofertaRevivir()) { this.estado = 'revivir'; this.tRevivir = 0; }
+        else this.irAFin();
+      }
+      if (this.estado === 'revivir') {
+        if (!ANUNCIOS.ocupado) this.tRevivir += dtReal;
+        if (this.tRevivir >= ADS_CONFIG.segundosRevivir && !ANUNCIOS.ocupado) this.irAFin();
       }
       if (this.estado === 'fin') { this.tFin += dtReal; this.esperaFin -= dtReal; }
       pista.preparar(this.distancia);
@@ -393,7 +414,7 @@ class Juego {
     e.dibujarReflejos(t);
     while (n < cosas.length && cosas[n].z >= -0.5) cosas[n++].dibujar();
     if (!this.enMenu) for (const p of this.particulas) if (p.tipo === 'humo') p.dibujar();     // el humo va detrás del piloto
-    if (this.estado === 'chocando' || this.estado === 'fin') this.jugador.dibujarChoque(this, this.tChoque);
+    if (this.estado === 'chocando' || this.estado === 'fin' || this.estado === 'revivir') this.jugador.dibujarChoque(this, this.tChoque);
     else if (!this.enMenu) { this.jugador.dibujar(this); this.dibujarPerseguidor(); }
     while (n < cosas.length) cosas[n++].dibujar();
     if (!this.enMenu) for (const p of this.particulas) if (p.tipo !== 'humo') p.dibujar();   // en los menús se dibujan encima
@@ -502,7 +523,8 @@ class Juego {
   }
 
   dibujar() {
-    this.zonas = [];            // zonas táctiles de los botones (se rellenan al dibujar)
+    this.zonas = [];
+    if (this.estado === 'logo') { this.dibujarLogo(); return; }            // zonas táctiles de los botones (se rellenan al dibujar)
     // Cámara: sacudida, inclinación en las curvas y acercamiento
     ctx.save();
     const jugando = this.estado === 'jugando' || this.estado === 'pausa';
@@ -525,7 +547,7 @@ class Juego {
     if (this.destello > 0) {
       ctx.fillStyle = `rgba(255,23,68,${this.destello * 1.2})`; ctx.fillRect(0, 0, W, H);
     }
-    if (!this.enMenu && this.estado !== 'fin') { this.dibujarHUD(); this.dibujarRuta(); if (this.estado !== 'pausa') { this.dibujarRival(); this.dibujarBotonMusica(); } }
+    if (!this.enMenu && this.estado !== 'fin' && this.estado !== 'revivir') { this.dibujarHUD(); this.dibujarRuta(); if (this.estado !== 'pausa') { this.dibujarRival(); this.dibujarBotonMusica(); } }
     this.dibujarIntroBarras();
     if (this.globo && this.estado === 'jugando') {
       const j = this.jugador, q = proyectar(j.x, 0, 0);
@@ -549,11 +571,14 @@ class Juego {
 
     if (this.enMenu) this.dibujarMenu();
     if (this.estado === 'fin') this.dibujarFin();
+    if (this.estado === 'revivir') this.dibujarRevivir();
     if (this.estado === 'pausa') this.dibujarPausa();
     this.dibujarCartelMusica();
     this.dibujarAviso();
     this.dibujarBotonSonido();
     this.dibujarEditor();
+    this.dibujarAnuncioSim();
+    if (this.fadeIn > 0) { ctx.fillStyle = `rgba(0,0,0,${limitar(this.fadeIn / .5, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   }
 
   /** Si el dispositivo va lento, baja un poco la calidad para mantener la fluidez. */

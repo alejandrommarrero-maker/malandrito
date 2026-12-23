@@ -38,3 +38,9 @@ cd android && ./gradlew assembleDebug
 # APK: android/app/build/outputs/apk/debug/app-debug.apk
 ```
 Instálalo en el teléfono activando "instalar apps de fuentes desconocidas". El APK *debug* sirve para uso personal; para Play Store hace falta firmarlo con tu propia llave (release).
+
+## Monetización (v11)
+Ver `GUIA_GOOGLE_PLAY.md`. Anuncios AdMob en `src/07h_anuncios.js` (IDs de prueba por defecto). Workflow `aab.yml` genera el .aab firmado.
+
+## APK automático (sin web)
+Al subir cambios a `main`, GitHub Actions compila el APK con el juego **empaquetado dentro** (funciona sin internet y sin enlace web) y lo publica en *Releases → APK más reciente*. GitHub Pages ya no se usa (solo manual).

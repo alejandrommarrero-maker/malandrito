@@ -60,8 +60,8 @@ const MENUS = {
       else if (a === 'der') this.cambiarPersonaje(1);
       else if (a === 'ok' || a === 'atras') this.estado = 'inicio';
     } else if (e === 'tienda') {
-      if (a === 'izq') this.tab = modulo((this.tab || 0) - 1, 5);
-      else if (a === 'der') this.tab = modulo((this.tab || 0) + 1, 5);
+      if (a === 'izq') this.tab = modulo((this.tab || 0) - 1, 6);
+      else if (a === 'der') this.tab = modulo((this.tab || 0) + 1, 6);
       else if (a === 'atras' || a === 'ok') this.estado = 'inicio';
     } else if (e === 'caja') {
       if ((a === 'atras' || a === 'ok') && this.caja && (this.caja.fase === 'premio' || this.caja.fase === 'espera')) { this.estado = 'tienda'; this.caja = null; }
@@ -337,9 +337,11 @@ const MENUS = {
       ctx.fillStyle = ['#ff2f7e', '#ffd23f', '#2ee6a6', '#4cc9f0'][i % 4]; ctx.fillRect(-4, -2, 9, 5); ctx.restore();
     }
     if (this.esperaFin <= 0) {
-      this.botonUI('OTRA VEZ', W / 2, c + 282, 290, 54, () => this.empezar(), 'rosa', 26);
-      this.botonUI(`✎  ${this.nombre}`, W / 2 - 102, c + 344, 192, 42, () => this.cambiarNombre(), 'azul', 15);
-      this.botonUI('MENÚ', W / 2 + 102, c + 344, 192, 42, () => this.volverAlMenu(), 'oscuro', 17);
+      const d = ANUNCIOS.activo ? 62 : 0;                       // con anuncios hay una fila más de botones
+      if (d) this.botonesVideoFin(c);
+      this.botonUI('OTRA VEZ', W / 2, c + 282 + d, 290, 54, () => this.empezar(), 'rosa', 26);
+      this.botonUI(`✎  ${this.nombre}`, W / 2 - 102, c + 344 + d, 192, 42, () => this.cambiarNombre(), 'azul', 15);
+      this.botonUI('MENÚ', W / 2 + 102, c + 344 + d, 192, 42, () => this.volverAlMenu(), 'oscuro', 17);
     }
   },
 };

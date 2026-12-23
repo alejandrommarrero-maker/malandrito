@@ -16,7 +16,7 @@ const PERSONAJES = [
     frases: ['¡QUÉ FINO, PANA!', '¡DALE CHOLA!', '¡SIN MENTE!'], motorTono: 1.12,
     piel: '#c4875f', pelo: '#1c120e', peinado: 'corto', gorro: 'lado', gorroColor: '#e3122f',
     torso: 'guardacamisa', camisa: '#f4f5fa', pantalon: 'jean', pantalonColor: '#2f6fc4', zapato: '#e3122f', zapatoDetalle: '#ffffff',
-    vehiculo: 'deportiva', pintura: '#1553d6', pintura2: '#eaf2ff',
+    tatuajeRayos: true, vehiculo: 'deportiva', pintura: '#1553d6', pintura2: '#eaf2ff',
   },
   {
     id: 'gocha', nombre: 'LA GOCHA', apodo: 'La reina de los condimentos',
@@ -27,7 +27,7 @@ const PERSONAJES = [
     vehiculo: 'scooter', pintura: '#9c1c46', pintura2: '#f3eef5', carga: 'condimentos',
   },
   {
-    id: 'barbero', nombre: 'EL BARBERO', apodo: 'Corte fino a toda velocidad',
+    id: 'barbero', nombre: 'WASKIER', apodo: 'Corte fino a toda velocidad',
     moto: 'Chopper negra con cromo', especial: 'Va soltando pelo al cruzar', color: '#b9c4d8',
     frases: ['¡CORTE FINO!', '¡SIGUIENTE!', '¡DEGRADADO!'], motorTono: .68,
     piel: '#c08a66', pelo: '#0d0b10', peinado: 'liso', gorro: 'ninguno', tatuajes: true,
@@ -51,7 +51,7 @@ const PERSONAJES = [
     vehiculo: 'electrica', pintura: '#3b1d7a', pintura2: '#22e4ff', carga: 'cornetas',
   },
   {
-    id: 'firulais', nombre: 'FIRULAIS', apodo: 'El perro callejero con flow',
+    id: 'firulais', nombre: 'KRYSPY', apodo: 'El perro callejero con flow',
     moto: 'Mini moto naranja', especial: 'Riega huesos y huellas', color: '#ffb347',
     frases: ['¡GUAU!', '¡AUUUU!', '¡GRRR-ACIAS!'], motorTono: 1.65,
     piel: '#c98a45', pelo: '#7a4a22', peinado: 'perro', gorro: 'ninguno', perro: true,
@@ -74,6 +74,28 @@ function relleno(trazar, estilo, borde = 'rgba(14,4,24,.7)', grosor = 2.2) {
   ctx.fillStyle = estilo; ctx.fill();
   if (borde) { ctx.strokeStyle = borde; ctx.lineWidth = grosor; ctx.lineJoin = 'round'; ctx.stroke(); }
 }
+/** Tatuaje eléctrico en negro: rayos y chispas a lo largo de todo el brazo (Erick, brazo izquierdo). */
+function tatuarRayos(a, b, grosor, semilla = 1) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], largo = Math.hypot(dx, dy) || 1;
+  const nx = -dy / largo, ny = dx / largo, w = grosor * .46;
+  const p = (u, v) => [a[0] + dx * u + nx * v * w, a[1] + dy * u + ny * v * w];
+  const tinta = 'rgba(8,6,14,.96)';
+  const bolt = [[1, -9], [-4.5, 1], [-.5, 1], [-3, 10], [5.5, -2], [1.5, -2], [4.5, -9]];
+  [[.02, .36, 1], [.40, .34, -1], [.72, .30, 1]].forEach(([u0, len, flip], k) => {
+    poligono(ctx, bolt.map(([x, y]) => p(u0 + (y + 9) / 19 * len, x / 5.2 * flip)), tinta);
+  });
+  // chispas y ramificaciones eléctricas entre los rayos grandes
+  linea(ctx, [p(.36, -.9), p(.40, -.4), p(.37, .1), p(.41, .6)], tinta, 1.5);
+  linea(ctx, [p(.70, .9), p(.66, .4), p(.69, -.1), p(.65, -.6)], tinta, 1.5);
+  linea(ctx, [p(.2, .9), p(.24, .5), p(.2, .2)], tinta, 1.1);
+  linea(ctx, [p(.56, -.9), p(.52, -.5), p(.55, -.2)], tinta, 1.1);
+  for (let i = 0; i < 7; i++) {
+    const q = p(.06 + ruido(semilla + i) * .88, ruido(semilla + i + 9) * 1.7 - .85);
+    circulo(ctx, q[0], q[1], .7 + ruido(semilla + i * 3) * .9, tinta);
+  }
+  linea(ctx, [p(.95, -1), p(.97, 1)], tinta, 2.4);       // muñequera de tinta
+}
+
 /** Tinta de tatuajes a lo largo de un tramo del brazo. */
 function tatuar(a, b, grosor, semilla) {
   const dx = b[0] - a[0], dy = b[1] - a[1], largo = Math.hypot(dx, dy) || 1;
@@ -476,6 +498,7 @@ function figuraFrontal(p, t, o = {}) {
       miembro([h, c, m], grosor, piel);
       if (p.torso === 'guardacamisa') elipse(ctx, lerp(h[0], c[0], .55), lerp(h[1], c[1], .55), 7, 9, brillo(piel, .08));
       if (p.tatuajes) { tatuar(h, c, grosor, lado * 7 + 20); tatuar(c, m, grosor, lado * 13 + 40); }
+      if (p.tatuajeRayos && lado > 0) { tatuarRayos(h, c, grosor, 3); tatuarRayos(c, m, grosor, 8); }
       if (p.torso !== 'guardacamisa') {
         const k = p.torso === 'bata' ? .85 : .5;
         miembro([h, [lerp(h[0], c[0], k), lerp(h[1], c[1], k)]], grosor + 4, p.camisa);
@@ -712,6 +735,7 @@ function escape(x, y, r = 9, largo = 24) {
   circulo(ctx, x, y + largo / 2 - 4, r * .65, '#14141c');
   luz(x, y + largo / 2 - 4, r * 1.3, '#ff7a2f', .5 + Math.random() * .4);
 }
+let _placaMoto = null;
 function lucesTraseras(j, y, ancho, yPlaca, placa) {
   rectR(ctx, -14, y - 4, 28, 8, 4, '#ff5a66'); luz(0, y, 34, '#ff1f3d', .85, 18);
   const parpadeo = j.direccional > 0 && Math.floor(j.direccional * 14) % 2 === 0;
@@ -720,11 +744,12 @@ function lucesTraseras(j, y, ancho, yPlaca, placa) {
     elipse(ctx, l * ancho, y + 3, 5.5, 4.5, on ? '#ffd23f' : '#8a5a14');
     if (on) luz(l * (ancho + 2), y + 3, 32, '#ffb000', 1);
   }
-  rectR(ctx, -17, yPlaca, 34, 13, 2, '#f4f4f8'); texto(placa, 0, yPlaca + 7, 8, '#1b1b28');
+  rectR(ctx, -17, yPlaca, 34, 13, 2, '#f4f4f8'); texto(_placaMoto || placa, 0, yPlaca + 7, placa.length > 6 || (_placaMoto || '').length > 6 ? 7 : 8, '#1b1b28');
 }
 
 function motoTrasera(p, t, j) {
   const c = p.pintura, c2 = p.pintura2;
+  _placaMoto = p.placa || null;
   if (p.vehiculo === 'chopper') {
     llantaTrasera(48, 60, t);
     for (const l of [-1, 1]) { escape(l * 35, -24, 8, 30); escape(l * 38, -48, 6, 20); }
@@ -821,6 +846,7 @@ function pilotoTrasero(p, t, o) {
     else {
       miembro([h, codo, mano], p.torso === 'guardacamisa' ? 14 : 11.5, piel);
       if (p.tatuajes) { tatuar(h, codo, 12, l * 7 + 20); tatuar(codo, mano, 12, l * 13 + 40); }
+      if (p.tatuajeRayos && l < 0) { tatuarRayos(h, codo, 12, 3); tatuarRayos(codo, mano, 12, 8); }
       if (p.torso !== 'guardacamisa') miembro([h, [lerp(h[0], codo[0], .55), lerp(h[1], codo[1], .55)]], 15, p.camisa);
     }
     circulo(ctx, mano[0], mano[1], 6.5, p.perro ? p.zapato : (p.id === 'barbero' || p.id === 'erick' ? '#1c1822' : piel));
@@ -873,7 +899,7 @@ function pilotoTrasero(p, t, o) {
       ctx.quadraticCurveTo(-28 - o1, -4, -44 - abre + o1, 4 - o2 * .4); ctx.bezierCurveTo(-34 - abre - o2, -16, -30 - abre * .5, -34, -25, -56);
     }, degradado(ctx, -40, -56, 40, 8, [[0, '#575162'], [.3, '#121016'], [.65, '#2c2834'], [1, '#07060a']]), '#02010a');
     ctx.setLineDash([4, 4]); linea(ctx, [[-22, -52], [-34 - abre * .6, -18], [-39 - abre + o1, -1]], '#a9a2b8', 1.2); linea(ctx, [[22, -52], [34 + abre * .6, -18], [39 + abre + o1, 1]], '#a9a2b8', 1.2); ctx.setLineDash([]);
-    texto('BARBER', 0, -17, 11, '#e8c98a', 'center', ctx, true); linea(ctx, [[-17, -8], [17, -8]], '#e8c98a', 1.2);
+    texto('WASKIER', 0, -17, 10, '#e8c98a', 'center', ctx, true); linea(ctx, [[-17, -8], [17, -8]], '#e8c98a', 1.2);
   }
 
   // Cabeza
@@ -1024,6 +1050,7 @@ function pilotoAcostado(p, t, casco) {
   // Brazos
   miembro([[-34, -36], [-58, -20], [-74, -5]], 10, brazo);
   if (p.tatuajes) { tatuar([-34, -36], [-58, -20], 10, 5); tatuar([-58, -20], [-74, -5], 10, 8); }
+  if (p.tatuajeRayos) { tatuarRayos([-34, -36], [-58, -20], 10, 5); tatuarRayos([-58, -20], [-74, -5], 10, 8); }
   circulo(ctx, -76, -4, 5.8, p.perro ? p.zapato : piel);
   miembro([[-30, -43], [-2, -41], [24, -46]], 9, brazo);
   if (p.tatuajes) tatuar([-30, -43], [-2, -41], 9, 11);
@@ -1048,6 +1075,7 @@ function pilotoVolando(p, t, c) {
   miembro([[-12, -14], [-34, -22 - a], [-44, -38]], 10, brazo);
   miembro([[12, -14], [34, -10 + a], [46, -26]], 10, brazo);
   if (p.tatuajes) { tatuar([-12, -14], [-34, -22 - a], 10, 3); tatuar([12, -14], [34, -10 + a], 10, 4); }
+  if (p.tatuajeRayos) tatuarRayos([-12, -14], [-34, -22 - a], 10, 3);
   rectR(ctx, -18, -25, 36, 44, 13, 'rgba(14,4,24,.8)');
   rectR(ctx, -16.5, -23.5, 33, 41, 12, p.camisa);
   if (p.perro) elipse(ctx, 0, 0, 9, 15, '#ffe3bd');

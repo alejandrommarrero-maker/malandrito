@@ -190,16 +190,17 @@ const BODEGA = {
   dibujarTienda() {
     const tab = this.tab || 0, t = this.tiempoAnim;
     this.fondoMenu(true);
-    this.cabeceraBodega('LA BODEGA', '¡Aquí hay de todo, mi pana!');
-    ['PILOTOS', 'PODERES', 'ESTILO', 'CAJAS', 'RADIO'].forEach((n, i) => {
-      const x = 10 + i * 93, act = i === tab;
-      this.zona(x, 132, 89, 38, () => { this.tab = i; sonido.efecto('boton'); });
-      rectR(ctx, x, 132, 89, 38, 14, act ? degradado(ctx, x, 0, x + 89, 0, [[0, '#ff2f7e'], [1, '#ff9a3c']]) : 'rgba(20,10,44,.85)');
-      ctx.strokeStyle = act ? '#fff' : 'rgba(255,255,255,.3)'; ctx.lineWidth = act ? 2 : 1.2; rutaR(ctx, x, 132, 89, 38, 14); ctx.stroke();
-      texto(n, x + 44.5, 152, 12, act ? '#fff' : '#cbbff0', 'center', ctx, true);
-      if (i === 3 && PROG.cajas > 0) { circulo(ctx, x + 80, 138, 9, '#ff2b3a'); texto(String(PROG.cajas), x + 80, 139, 11, '#fff'); }
+    this.cabeceraBodega('LA BODEGA', ANUNCIOS.activo ? null : '¡Aquí hay de todo, mi pana!');
+    if (ANUNCIOS.activo) this.botonVideoTienda();
+    ['PILOTOS', 'MOTOS', 'PODERES', 'ESTILO', 'CAJAS', 'RADIO'].forEach((n, i) => {
+      const x = 8 + i * 77, act = i === tab;
+      this.zona(x, 132, 73, 38, () => { this.tab = i; sonido.efecto('boton'); });
+      rectR(ctx, x, 132, 73, 38, 14, act ? degradado(ctx, x, 0, x + 73, 0, [[0, '#ff2f7e'], [1, '#ff9a3c']]) : 'rgba(20,10,44,.85)');
+      ctx.strokeStyle = act ? '#fff' : 'rgba(255,255,255,.3)'; ctx.lineWidth = act ? 2 : 1.2; rutaR(ctx, x, 132, 73, 38, 14); ctx.stroke();
+      texto(n, x + 36.5, 152, 10.5, act ? '#fff' : '#cbbff0', 'center', ctx, true);
+      if (i === 3 && PROG.cajas > 0) { circulo(ctx, x + 64, 138, 9, '#ff2b3a'); texto(String(PROG.cajas), x + 64, 139, 11, '#fff'); }
     });
-    [this.tiendaPilotos, this.tiendaPoderes, this.tiendaEstilo, this.tiendaCajas, this.tiendaRadio][tab].call(this, 180);
+    [this.tiendaPilotos, this.tiendaMotos, this.tiendaPoderes, this.tiendaEstilo, this.tiendaCajas, this.tiendaRadio][tab].call(this, 180);
     this.botonUI('VOLVER', W / 2, H - 52, 280, 50, () => { this.estado = 'inicio'; }, 'rosa', 22);
   },
 

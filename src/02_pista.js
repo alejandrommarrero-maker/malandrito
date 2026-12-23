@@ -105,6 +105,12 @@ const ZONAS = [
     fuegos: true, flare: .25, color: '#ffb347',
   },
   {
+    id: 'avila', nombre: 'EL ÁVILA', natural: true, postes: false, clima: 'nubes',
+    cielo: ['#27406e', '#5f86c4', '#f2b5a0', '#ffe3b8'], sol: '#fff1d0', alturaSol: 48, estrellas: 0.1,
+    asfalto: ['#45495a', '#424657'], acera: ['#9bb59a', '#90ac90'], borde: ['#ffffff', '#2a6a4a'],
+    terreno: ['#3f6a46', '#3a6342'], servicio: '#2f5a3a', linea: '#f4ffe8', neblina: '#cfe0f4', reflejo: '#ffd9b0', flare: .7, color: '#9bd8a8',
+  },
+  {
     id: 'llanos', nombre: 'LOS LLANOS', natural: true, postes: false, clima: 'polvo',
     cielo: ['#3b2a6b', '#c2506a', '#ff8a3d', '#ffd166'], sol: '#fff0a8', alturaSol: 28, estrellas: 0.15,
     asfalto: ['#4b4240', '#483f3d'], acera: ['#b99a4e', '#af9046'], borde: ['#f2e2a0', '#8a6a2a'],
@@ -117,10 +123,23 @@ const ZONAS = [
     terreno: ['#cfd9ea', '#c6d1e4'], servicio: '#aeb8cc', linea: '#ffffff', neblina: '#cfe0ff', reflejo: '#bcd4ff', flare: .6, color: '#bcd4ff',
   },
   {
+    id: 'tovar', nombre: 'COLONIA TOVAR', natural: true, postes: false, clima: 'petalos',
+    cielo: ['#3a2a6b', '#c0689a', '#ffb88a', '#ffe9b8'], sol: '#fff3cf', alturaSol: 50, estrellas: 0.05,
+    asfalto: ['#4a4650', '#47434d'], acera: ['#d6c8a4', '#cdbe9a'], borde: ['#ffffff', '#cf2b3a'],
+    terreno: ['#4f8a46', '#488340'], servicio: '#3f7a3a', linea: '#fff6e0', neblina: '#ffc0b0', reflejo: '#ffd0a8', flare: .8, color: '#ff8aa8',
+  },
+  {
     id: 'selva', nombre: 'CANAIMA', natural: true, postes: false, clima: 'luciernagas',
     cielo: ['#0b3a3a', '#1e7a64', '#7fc29a', '#d8f0b0'], sol: '#f3ffd0', alturaSol: 90, estrellas: 0,
     asfalto: ['#2f3a36', '#2c3733'], acera: ['#3c6b3a', '#376435'], borde: ['#d9f2a0', '#2a4a24'],
     terreno: ['#1f4d2c', '#1b4727'], servicio: '#2a4a30', linea: '#e8f6c0', neblina: '#9fd9b0', reflejo: '#c8f5a0', flare: .3, color: '#c8f5a0',
+  },
+  {
+    id: 'delta', nombre: 'DELTA DEL ORINOCO', natural: true, postes: false, clima: 'bruma',
+    cielo: ['#17383a', '#3f7a62', '#c9b87a', '#f4e2a8'], sol: '#fff0b0', alturaSol: 60, estrellas: 0.05,
+    asfalto: ['#363b36', '#333833'], acera: ['#6a7a42', '#627238'], borde: ['#e8e2a8', '#3a4a22'],
+    terreno: ['#2c4a2c', '#284528'], servicio: '#3a4a2a', linea: '#f0eac0', neblina: '#cfd9a0', reflejo: '#e8d890', flare: .5, color: '#d9d98a',
+    mar: { orilla: '#6b5a3a', agua: ['#5a6a3a', '#66763f'], espuma: 'rgba(225,235,190,.5)', brillo: 'rgba(255,240,170,.45)' },
   },
   {
     id: 'catatumbo', nombre: 'CATATUMBO', natural: true, postes: true, clima: 'rayos',
@@ -134,6 +153,13 @@ const ZONAS = [
     cielo: ['#7a4a9e', '#e0788a', '#ffb86b', '#ffe9a8'], sol: '#fff4c4', alturaSol: 40, estrellas: 0,
     asfalto: ['#4a4546', '#474243'], acera: ['#e7c98f', '#dfc086'], borde: ['#fff0cf', '#c8553d'],
     terreno: ['#e3c184', '#dab87b'], servicio: '#d5b374', linea: '#fff6dc', neblina: '#ffd199', reflejo: '#ffe0a8', flare: 1, color: '#ffe0a8',
+  },
+  {
+    id: 'roques', nombre: 'LOS ROQUES', natural: true, postes: false, clima: 'brisa',
+    cielo: ['#1b6fa8', '#4fc3e0', '#ffd2a8', '#fff1c9'], sol: '#fffbe0', alturaSol: 44, estrellas: 0,
+    asfalto: ['#4e555e', '#4a515a'], acera: ['#f3e7c3', '#ebdeb8'], borde: ['#ffffff', '#2bc4d8'],
+    terreno: ['#e9dcae', '#e0d2a2'], servicio: '#d8c892', linea: '#ffffff', neblina: '#bfeef2', reflejo: '#fff0c0', flare: 1, color: '#37d5d6',
+    mar: { orilla: '#f3e7c3', agua: ['#18c0c8', '#23d3d0'], espuma: 'rgba(255,255,255,.88)', brillo: 'rgba(255,255,255,.55)' },
   },
 ];
 const zonaEn = s => ZONAS[modulo(Math.floor(s / CONFIG.LARGO_ZONA), ZONAS.length)];

@@ -9,4 +9,5 @@ const html = [inicio, ...js].map(f => fs.readFileSync(path.join(src, f), 'utf8')
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
+if (fs.existsSync(path.join(__dirname,'..','public'))) fs.cpSync(path.join(__dirname,'..','public'), out, {recursive:true});
 console.log(`OK dist/index.html (${(html.length / 1024).toFixed(0)} KB, ${js.length} módulos)`);
